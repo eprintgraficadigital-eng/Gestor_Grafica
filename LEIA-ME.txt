@@ -39,7 +39,7 @@ NÚMEROS DE REGISTRO
 Cada venda, orçamento e pedido recebe um número em ordem de criação, que nunca é reutilizado, mesmo se o registro for excluído. O histórico geral (Configurações) guarda todos os números. "Zerar tudo" apaga tudo e reinicia a numeração em 1.
 
 ATUALIZAÇÃO DO APLICATIVO
-Versão do programa: 2.3 (aparece em Configurações > Dados e backup). Esta versão usa o cache "gestao-grafica-pwa-v6". Depois de publicar, abra o app com internet e feche e abra de novo para carregar a versão nova.
+Versão do programa: 2.4 (aparece em Configurações > Dados e backup). Esta versão usa o cache "gestao-grafica-pwa-v7". Depois de publicar, abra o app com internet e feche e abra de novo para carregar a versão nova.
 
 
 NOVIDADES DA VERSÃO 2.3 (Configurações > Dados e backup)
@@ -49,4 +49,11 @@ NOVIDADES DA VERSÃO 2.3 (Configurações > Dados e backup)
 - Zerar tudo: apaga o aparelho e o backup da conta, com duas confirmações (pergunta + digitar APAGAR).
 - Limpar neste aparelho: apaga só o aparelho e sai da conta.
 - Apagar backup da conta: remove só o backup do Drive, sem alterar o programa.
-- CONFIGURAÇÃO: antes de usar o login, coloque o Client ID do Google no index.html, na constante GCID (procure por COLE_AQUI_SEU_CLIENT_ID).
+- CONFIGURAÇÃO: antes de usar o login, coloque o Client ID do Google no index.html, na constante GCID (procure por (já configurado)).
+
+
+NOVIDADES DA VERSÃO 2.4
+- Desconto: itens em promoção, itens de arte gráfica e produtos marcados com "Não aplicar desconto" não recebem desconto. O desconto da venda (R$ ou %) e o desconto à vista valem só para os itens elegíveis; os demais mantêm o preço normal e o total é recalculado.
+- Cadastro de produto: nova caixa "Não aplicar desconto" e aviso de que o produto não está apto a receber desconto (promoção, arte gráfica ou caixa marcada). A lista de produtos também mostra "sem desconto".
+- Lote: nova opção "Calcular o valor de cada lote pelo markup" (sobre o custo do lote), como nos demais produtos. Ao mudar o markup nas configurações, os lotes marcados são recalculados.
+- Incluídos: manifest com id próprio (evita conflito com o app Traço), privacidade.html (política de privacidade) e o Client ID do Google.

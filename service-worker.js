@@ -1,5 +1,5 @@
-const CACHE_NAME = 'gestao-grafica-pwa-v6';
-const APP_SHELL = ['./', './index.html', './manifest.webmanifest', './icons/icon-192.png', './icons/icon-512.png'];
+const CACHE_NAME = 'gestao-grafica-pwa-v7';
+const APP_SHELL = ['./', './index.html', './manifest.webmanifest', './privacidade.html', './icons/icon-192.png', './icons/icon-512.png'];
 
 self.addEventListener('install', event => {
   event.waitUntil((async () => {
