@@ -57,3 +57,7 @@ NOVIDADES DA VERSÃO 2.4
 - Cadastro de produto: nova caixa "Não aplicar desconto" e aviso de que o produto não está apto a receber desconto (promoção, arte gráfica ou caixa marcada). A lista de produtos também mostra "sem desconto".
 - Lote: nova opção "Calcular o valor de cada lote pelo markup" (sobre o custo do lote), como nos demais produtos. Ao mudar o markup nas configurações, os lotes marcados são recalculados.
 - Incluídos: manifest com id próprio (evita conflito com o app Traço), privacidade.html (política de privacidade) e o Client ID do Google.
+
+
+VERSÃO 2.5
+- Configurações > Mensagens dos documentos: texto editável da mensagem enviada com recibo, cupom, comprovante do pedido, aprovação de arte e orçamento (variáveis {nome}, {n}, {valor}, {pago}, {saldo}, {total}, {prev}). Opção de revisar a mensagem antes de abrir o WhatsApp.

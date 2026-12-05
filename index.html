@@ -90,6 +90,7 @@ dialog{width:min(840px,96vw);border:0;border-radius:10px;padding:16px}dialog::ba
 <dialog id="dp"></dialog>
 <dialog id="dd"></dialog>
 <dialog id="dtx"></dialog>
+<dialog id="dmg"></dialog>
 <dialog id="dpe"></dialog>
 <dialog id="dx"></dialog>
 <aside id="calcp" hidden aria-label="Calculadora"><div class="pagehd"><h3>Calculadora</h3><button type="button" onclick="calcT()" aria-label="Fechar" title="Fechar">✕</button></div><div id="c-h" class="mut" style="min-height:18px;text-align:right"></div><div id="c-d" class="cd">0</div><div class="ck" id="c-k"></div><div class="acts" style="margin-top:10px"><button type="button" onclick="calcCp()">Copiar resultado</button></div></aside>
@@ -113,12 +114,14 @@ const ST={aberto:'Aberto',aprovado:'Aprovado',executado:'Executado',pago:'Pago',
 const FP=['Pix','Cartão de débito','Cartão de crédito','Dinheiro (na loja)','Outra forma'];
 const MSG0=ET.map(e=>`Olá, {nome}! Seu pedido nº {n} está na etapa: ${e}. Previsão de entrega: {prev}.`);
 MSG0[4]='Olá, {nome}! Seu pedido nº {n} foi finalizado. Você vai retirar na loja ou prefere entrega?';
+const DM0={rec:'Olá, {nome}! Segue o recibo do pedido nº {n} em PDF.',recv:'Olá, {nome}! Segue o recibo da venda nº {n} em PDF.',cup:'Olá, {nome}! Segue o comprovante da venda nº {n}.',ped:'Olá, {nome}! Segue o comprovante do pedido nº {n}.',arte:'Olá, {nome}! Segue a arte do pedido nº {n} para aprovação em PDF. Confira tudo e responda APROVADO.',orc:'Olá, {nome}! Segue o orçamento nº {n} em PDF.'};
+const DML=[['rec','Recibo de pagamento do pedido'],['recv','Recibo da venda'],['cup','Cupom da venda'],['ped','Comprovante do pedido'],['arte','Aprovação de arte'],['orc','Orçamento']];
 let db,tab='ven',flt='todos',edit=null,its=[],pgq=false,pgv=false,vsd=null,vdm='r',hc=null,ek=null,po=null,pf='and',di={},dl=[],dk=[];
-function fresh(){return{emp:{},msg:MSG0,cli:[],it:[],kits:[],par:[],tx:[],orc:[],id:1,seq:1,cfg:{dig:4,mk:0,ent:30,fmt:fmt0(),bw:80,avs:avs0(),rod:'Documento sem valor fiscal'},hist:[],del:[]}}
+function fresh(){return{emp:{},msg:MSG0,dm:Object.assign({},DM0),cli:[],it:[],kits:[],par:[],tx:[],orc:[],id:1,seq:1,cfg:{dig:4,mk:0,ent:30,fmt:fmt0(),bw:80,avs:avs0(),rod:'Documento sem valor fiscal'},hist:[],del:[]}}
 function fmt0(){return{venda:'b80',orc:'A4',rec:'A5',ped:'A6',arte:'A4'}}
 function avs0(){return['A cor impressa pode variar de 5% a 10%, para mais ou para menos, em relação à cor vista na tela.','Confira todos os textos, a ortografia, telefones, endereços, CNPJ, redes sociais, preços e datas. Depois de aprovada, a arte é impressa exatamente como está.','O corte pode variar de 1 a 2 mm. Itens muito próximos da borda podem ser cortados.','Imagens de baixa resolução podem sair pixeladas na impressão.','Cores especiais (neon, metálico e tons sob medida) não são reproduzidas fielmente na impressão digital.','O prazo de entrega começa a contar a partir da aprovação da arte.','Alterações depois da aprovação podem ter custo adicional e novo prazo.','A aprovação pelo WhatsApp vale como assinatura; a data e a hora ficam registradas.']}
 const hlog=(o,ev,tx,v)=>db.hist.push({n:o.n,ts:agora(),ev,tx:tx||'',v:v==null?null:v});
-function norm(d){d=Object.assign(fresh(),d);d.cfg=Object.assign({dig:4,mk:0,ent:30},d.cfg||{});d.cfg.fmt=Object.assign(fmt0(),d.cfg.fmt||{});if(!d.cfg.bw)d.cfg.bw=80;if(!d.cfg.avs)d.cfg.avs=avs0();if(d.cfg.rod==null)d.cfg.rod='Documento sem valor fiscal';d.par.forEach(p=>{if(!p.tipo)p.tipo='Parceira'});d.orc.forEach(o=>{o.it.forEach((r,i)=>{r.rid=r.rid||'r'+o.id+'_'+i;r.cu=r.cu||0;r.cpu=r.cpu||0});o.pays=o.pays||[];o.hp=o.hp||[];if(!o.venda&&o.ped===undefined)o.ped=o.pays.length&&!o.est&&!['recusado','arquivado'].includes(o.st)?1:0;if(o.dp){o.aj=rnd((+o.aj||0)-sub(o)*o.dp/100);delete o.dp}if(!o.ln){o.ln=[];sync(o);if(o.tl&&o.ln[0])o.ln[0].tl=o.tl;delete o.tl}if(!o.venda&&!o.ped&&o.conf&&!o.est&&!['recusado','arquivado'].includes(o.st))o.ped=1;if(o.tx&&!o.txv){const f=d.tx.find(x=>x.id==o.tx);if(f)o.txv={valor:f.valor,custo:f.custo}}(o.ln||[]).forEach(l=>{if(l.ex&&!l.exv){const f=d.tx.find(x=>x.id==l.ex);if(f)l.exv={valor:f.valor,custo:f.custo}}})});d.hist=d.hist||[];d.del=d.del||[];d.seq=Math.max(+d.seq||1,...d.orc.map(o=>o.n+1),...d.del.map(x=>x.n+1));return d}
+function norm(d){d=Object.assign(fresh(),d);d.cfg=Object.assign({dig:4,mk:0,ent:30},d.cfg||{});d.cfg.fmt=Object.assign(fmt0(),d.cfg.fmt||{});d.dm=Object.assign({},DM0,d.dm||{});if(!d.cfg.bw)d.cfg.bw=80;if(!d.cfg.avs)d.cfg.avs=avs0();if(d.cfg.rod==null)d.cfg.rod='Documento sem valor fiscal';d.par.forEach(p=>{if(!p.tipo)p.tipo='Parceira'});d.orc.forEach(o=>{o.it.forEach((r,i)=>{r.rid=r.rid||'r'+o.id+'_'+i;r.cu=r.cu||0;r.cpu=r.cpu||0});o.pays=o.pays||[];o.hp=o.hp||[];if(!o.venda&&o.ped===undefined)o.ped=o.pays.length&&!o.est&&!['recusado','arquivado'].includes(o.st)?1:0;if(o.dp){o.aj=rnd((+o.aj||0)-sub(o)*o.dp/100);delete o.dp}if(!o.ln){o.ln=[];sync(o);if(o.tl&&o.ln[0])o.ln[0].tl=o.tl;delete o.tl}if(!o.venda&&!o.ped&&o.conf&&!o.est&&!['recusado','arquivado'].includes(o.st))o.ped=1;if(o.tx&&!o.txv){const f=d.tx.find(x=>x.id==o.tx);if(f)o.txv={valor:f.valor,custo:f.custo}}(o.ln||[]).forEach(l=>{if(l.ex&&!l.exv){const f=d.tx.find(x=>x.id==l.ex);if(f)l.exv={valor:f.valor,custo:f.custo}}})});d.hist=d.hist||[];d.del=d.del||[];d.seq=Math.max(+d.seq||1,...d.orc.map(o=>o.n+1),...d.del.map(x=>x.n+1));return d}
 function load(){try{return norm(JSON.parse(localStorage.getItem(K))||{})}catch(e){return fresh()}}
 function save(){try{localStorage.setItem(K,JSON.stringify(db))}catch(e){alert('Não foi possível salvar. O armazenamento do navegador pode estar cheio.')}if(typeof bkDirty=='function')bkDirty()}
 const esc=s=>String(s??'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
@@ -280,7 +283,7 @@ function ppOk(){const T=rnd(tot(vcur())),vals=FPV.map((_,i)=>ppV(i)),s=rnd(vals.
 
 function reciboV(o){const c=cli(o.cid),T=tot(o),ul=o.pays[o.pays.length-1];
   pr(`${hdr(`<b>RECIBO Nº ${o.n}</b><br>${dt(ul.d)}`)}${cbox(c)}<p>Recebemos a quantia de <b>${fmt(paid(o))}</b>, referente à venda nº ${o.n}, nas formas de pagamento abaixo:</p><table><tr><th>Forma de pagamento</th><th>Valor</th></tr>${o.pays.map(p=>`<tr><td>${p.rf?'Estorno — ':''}${esc(p.f)}${p.pc>1?' em '+p.pc+'x':''}</td><td>${fmt(p.v)}</td></tr>`).join('')}</table><p>Total da venda: ${fmt(T)}<br>Total pago: ${fmt(paid(o))}<br>Saldo em aberto: ${fmt(T-paid(o))}</p>`,
-  'Recibo-'+o.n,'Olá! Segue o recibo da venda nº '+o.n+' em PDF.',o,'rec')}
+  'Recibo-'+o.n,dmsg('recv',o),o,'rec')}
 
 /* EXCLUSÃO, ESTORNO E CONVERSÃO */
 function delPop(id){const o=get(id);if(!o)return;
@@ -431,7 +434,7 @@ function hdr(box){const e=db.emp;return `<div class="ph">${e.logo?`<img src="${e
 const cbox=c=>c?`<p>Cliente: <b>${esc(c.nome)}</b>${c.tel?' · Contato: '+esc(c.tel):''}<br>${c.end?'Endereço: '+esc(c.end):''}</p>`:'';
 function pr(html,title,msg,o,size){const k=(db.cfg.fmt&&db.cfg.fmt[size])||size,roll=k[0]=='b',w=k=='b58'?58:k=='b80'?80:(db.cfg.bw||80);
  $('#pg').textContent='@page{size:'+(roll?w+'mm auto':k)+';margin:'+(roll?'3mm':'10mm')+'}';$('#print').className=roll?'roll':'';$('#print').style.width=roll?(w-6)+'mm':'';$('#print').innerHTML=html;const t=document.title;document.title=title.replace(/\s+/g,'_');
- window.onafterprint=()=>{document.title=t;$('#bar').hidden=false;$('#bar-b').onclick=()=>{wa(o,msg);$('#bar').hidden=true}};
+ window.onafterprint=()=>{document.title=t;$('#bar').hidden=false;$('#bar-b').onclick=()=>{$('#bar').hidden=true;sendM(o,msg)}};
  const im=[...$('#print').querySelectorAll('img')];if(im.length)Promise.all(im.map(x=>x.decode?x.decode().catch(()=>{}):0)).then(()=>print());else print()}
 const prazo=o=>Math.max(0,...o.it.map(r=>r.dd||0),o.prev||0);
 function pdf(id){const o=get(id),c=cli(o.cid),T=tot(o),e=db.emp;
@@ -440,12 +443,15 @@ function pdf(id){const o=get(id),c=cli(o.cid),T=tot(o),e=db.emp;
  ${hasEnt(o)?`<tr><td colspan="5">Entrega${o.gr?' (grátis)':''}${o.ed?' (paga ao entregador)':''}</td><td>${fmt(entV(o))}</td></tr>`:''}${dsc(o)?`<tr><td colspan="5">Desconto à vista</td><td>- ${fmt(dsc(o))}</td></tr>`:''}${o.aj?`<tr><td colspan="5">${o.aj<0?'Desconto':'Acréscimo'}</td><td>${fmt(o.aj)}</td></tr>`:''}</table>
  <p class="big">Total: ${fmt(T)}</p><div class="bx"><b>Forma de pagamento</b><br>À vista no Pix com ${fm(dv(o))}% de desconto: ${fmt(avT(o))}${subE(o)<sub(o)-.004?' (desconto só nos itens elegíveis)':''}<br>Entrada de ${fm(ent())}% (${fmt(T*ent()/100)}) no Pix e restante na entrega (${fmt(T-T*ent()/100)})<br>Parcelado em 2x de ${fmt(T/2)} no cartão, sem juros<br>Acima de 3x: consultar o vendedor${e.pix?`<br>Chave Pix: <b>${esc(e.pix)}</b>${e.titular?' ('+esc(e.titular)+')':''}`:''}</div>
  <p>Previsão de produção: ${prazo(o)} dias úteis após a aprovação da arte, sujeita à demanda.</p>${o.obs?'<p>'+esc(o.obs).replace(/\n/g,'<br>')+'</p>':''}`,
- 'Orcamento-'+o.n+'-'+(c?c.nome:''),'Olá! Segue o orçamento nº '+o.n+' em PDF.',o,'orc')}
+ 'Orcamento-'+o.n+'-'+(c?c.nome:''),dmsg('orc',o),o,'orc')}
 function recibo(o,i){if(o.venda)return reciboV(o);const c=cli(o.cid),p=o.pays[i];
  pr(`${hdr(`<b>RECIBO Nº ${o.n}-${i+1}</b><br>${dt(p.d)}`)}${cbox(c)}<p>Recebemos a quantia de <b>${fmt(p.v)}</b>, forma de pagamento: <b>${esc(p.f)}${p.pc>1?' em '+p.pc+'x':''}</b>, referente ${o.venda?'à venda':'ao pedido'} nº ${o.n}.</p><p>Total do pedido: ${fmt(tot(o))}<br>Total pago: ${fmt(paid(o))}<br>${dsc(o)?'Desconto à vista concedido: '+fmt(dsc(o))+'<br>':''}Saldo em aberto: ${fmt(tot(o)-paid(o))}</p>`,
- 'Recibo-'+o.n+'-'+(i+1),'Olá! Segue o recibo do pedido nº '+o.n+' em PDF.',o,'rec')}
+ 'Recibo-'+o.n+'-'+(i+1),dmsg('rec',o,i),o,'rec')}
 function txt(o){const c=cli(o.cid),T=tot(o);return `*Orçamento nº ${o.n}*${db.emp.nome?' - '+db.emp.nome:''}\nCliente: ${c?c.nome:''}\n\n`+o.it.map(r=>`${r.d} - ${fmt(r.t)}`).join('\n')+(hasEnt(o)?`\nEntrega${o.gr?' (grátis)':''}${o.ed?' (paga ao entregador)':''}: ${fmt(entV(o))}`:'')+`\n\n*Total: ${fmt(T)}*\nÀ vista no Pix (${fm(dv(o))}% de desconto): ${fmt(avT(o))}\nEntrada de ${fm(ent())}%: ${fmt(T*ent()/100)}\n2x no cartão sem juros: ${fmt(T/2)} cada\nPrevisão de produção: ${prazo(o)} dias úteis`}
 function wa(o,t){const c=cli(o.cid);window.open('https://wa.me/'+(c&&(c.wa||c.tel)?phone(c.wa||c.tel):'')+'?text='+encodeURIComponent(t),'_blank')}
+function dmsg(k,o,i){const c=cli(o.cid),T=tot(o),pg=paid(o),p=i==null?null:o.pays[i],v=p?p.v:pg;let t=(db.dm&&db.dm[k])||DM0[k];if(!(c&&c.nome))t=t.replace(/,?\s*\{nome\}/g,'');const m={nome:c?c.nome:'',n:o.n,valor:fmt(v),pago:fmt(pg),saldo:fmt(T-pg),total:fmt(T),prev:prevD(o)};return t.replace(/\{(\w+)\}/g,(x,y)=>y in m?m[y]:x)}
+let _dmo=null;
+function sendM(o,msg){if(!db.cfg.rvm)return wa(o,msg);_dmo=o;$('#dmg').innerHTML=`<div class="pagehd"><h3>Mensagem ao cliente</h3><button type="button" onclick="$('#dmg').close()" aria-label="Fechar" title="Fechar">✕</button></div><label>Edite se precisar. Só vale para este envio.<textarea id="dmg-t" rows="6">${esc(msg)}</textarea></label><div class="acts" style="justify-content:flex-end;margin-top:8px"><button onclick="$('#dmg').close()">Cancelar</button><button class="pri" onclick="const t=$('#dmg-t').value;$('#dmg').close();wa(_dmo,t)">Abrir WhatsApp</button></div>`;$('#dmg').showModal()}
 function wpp(id){const o=get(id);wa(o,txt(o))}
 const fill=(t,o)=>t.replace('{nome}',(cli(o.cid)||{}).nome||'').replace('{n}',o.n).replace('{prev}',prevD(o));
 function mapa(i){const c=cli(i);if(c&&c.end)window.open('https://www.google.com/maps/search/?api=1&query='+encodeURIComponent(c.end),'_blank')}
@@ -502,7 +508,7 @@ async function bx(k){const f=await fget(k);if(!f)return alert('Arquivo não enco
 /* CLIENTES */
 
 /* DOCUMENTOS: CUPOM, PEDIDO E APROVAÇÃO DE ARTE */
-const APP_V='2.4';
+const APP_V='2.5';
 const PGL=[['A4','A4'],['A5','A5'],['A6','A6'],['b58','Bobina 58 mm'],['b80','Bobina 80 mm'],['bc','Bobina personalizada']];
 function cupomV(o){const c=cli(o.cid),e=db.emp,sb=sub(o);
   pr(`<div style="text-align:center"><b>${esc(e.nome||'Minha loja')}</b><br>${[e.end,e.tel&&'Tel/WhatsApp: '+e.tel,e.cnpj&&'CNPJ: '+e.cnpj].filter(Boolean).map(esc).join('<br>')}</div><hr><b>VENDA Nº ${o.n}</b> · ${dt(o.data)}<br>${c?'Cliente: '+esc(c.nome)+'<br>':''}<hr>
@@ -510,13 +516,13 @@ function cupomV(o){const c=cli(o.cid),e=db.emp,sb=sub(o);
   <span style="display:flex;justify-content:space-between"><span>Produtos</span><span>${fmt(sb)}</span></span>${hasEnt(o)?`<span style="display:flex;justify-content:space-between"><span>Entrega${o.gr?' (grátis)':''}${o.ed?' (paga ao entregador)':''}</span><span>${fmt(entV(o))}</span></span>`:''}${o.aj?`<span style="display:flex;justify-content:space-between"><span>${o.aj<0?'Desconto':'Acréscimo'}</span><span>${fmt(o.aj)}</span></span>`:''}
   <span style="display:flex;justify-content:space-between;font-weight:bold;font-size:1.15em"><span>TOTAL</span><span>${fmt(tot(o))}</span></span><hr>
   ${o.pays.map(p=>`<span style="display:flex;justify-content:space-between"><span>${p.rf?'Estorno ':''}${esc(p.f)}${p.pc>1?' '+p.pc+'x':''}</span><span>${fmt(p.v)}</span></span>`).join('')}${o.tr>0?`<span style="display:flex;justify-content:space-between"><span>Troco</span><span>${fmt(o.tr)}</span></span>`:''}<hr>
-  <div style="text-align:center">${esc(db.cfg.rod||'')}${db.cfg.rod?'<br>':''}Obrigado pela preferência!</div>`,'Cupom-'+o.n,'Olá! Segue o comprovante da venda nº '+o.n+'.',o,'venda')}
+  <div style="text-align:center">${esc(db.cfg.rod||'')}${db.cfg.rod?'<br>':''}Obrigado pela preferência!</div>`,'Cupom-'+o.n,dmsg('cup',o),o,'venda')}
 function pedPdf(id){const o=get(id),c=cli(o.cid),sd=tot(o)-paid(o),tx=o.tx?(db.tx.find(x=>x.id==o.tx)||{}).nome:'';
   pr(`${hdr(`<b>PEDIDO Nº ${o.n}</b><br>${dt(o.conf||o.data)}`)}${cbox(c)}
   <table><tr><th>Cód.</th><th>Descrição</th><th>Unid.</th><th>Qtd.</th></tr>${o.it.map(r=>`<tr><td>${esc(pcod(r))}</td><td>${esc(r.d)}</td><td>${esc(rUn(r))}</td><td>${fm(r.q)}</td></tr>`).join('')}</table>
   <div class="bx"><b>${hasEnt(o)?'Entrega'+(tx?': '+esc(tx):'')+(o.ed?' (cliente paga ao entregador)':''):'Retirada na loja'}</b> · Previsão: ${prevD(o)}${c&&c.end&&hasEnt(o)?'<br>Endereço: '+esc(c.end):''}</div>
   <p>Total: ${fmt(tot(o))} · Pago: ${fmt(paid(o))}${sd>.005?`<br><b>Saldo a pagar na entrega: ${fmt(sd)}</b>`:'<br><b>Pago</b>'}</p>${o.obs?'<p>'+esc(o.obs).replace(/\n/g,'<br>')+'</p>':''}
-  <p style="margin-top:18px">Conferido por: ______________________ Data: ___/___/_____</p>`,'Pedido-'+o.n,'Olá! Segue o comprovante do pedido nº '+o.n+'.',o,'ped')}
+  <p style="margin-top:18px">Conferido por: ______________________ Data: ___/___/_____</p>`,'Pedido-'+o.n,dmsg('ped',o),o,'ped')}
 let _pj=null;
 function pdfJs(){if(window.pdfjsLib)return Promise.resolve(window.pdfjsLib);if(_pj)return _pj;_pj=new Promise((ok,no)=>{const sc=document.createElement('script');sc.src='https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js';sc.crossOrigin='anonymous';
   sc.onload=()=>{window.pdfjsLib.GlobalWorkerOptions.workerSrc='https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js';ok(window.pdfjsLib)};
@@ -540,7 +546,7 @@ async function arteApr(oid,i){const o=get(oid),l=o.ln[i],c=cli(o.cid);if(!l.arte
   <div style="display:flex;${lado?'flex-direction:row;gap:6mm;':'flex-direction:column;gap:2mm;'}justify-content:center;align-items:center;margin:4px 0">${im}</div>
   <div class="bx" style="margin:4px 0;font-size:8.5px"><b>Leia antes de aprovar</b><ul style="columns:2;column-gap:6mm;margin:2px 0 0;padding-left:14px">${av.map(a=>`<li style="break-inside:avoid">${esc(a)}</li>`).join('')}</ul></div>
   <p style="margin:4px 0"><b>A arte acima está correta e autorizo a impressão?</b> &nbsp; ☐ Sim, aprovo a arte como está &nbsp; ☐ Preciso de alterações: ____________________</p>
-  <p style="margin:6px 0">Nome: ________________________ Data: ___/___/_____ Assinatura: ____________________ <span class="mut">· Aprovação pelo WhatsApp: responda "APROVADO".</span></p>`,'Aprovacao-arte-'+o.n+'-'+(i+1),'Olá'+(c?' '+c.nome:'')+'! Segue a arte do pedido nº '+o.n+' para aprovação em PDF. Confira tudo e responda APROVADO.',o,'arte')}
+  <p style="margin:6px 0">Nome: ________________________ Data: ___/___/_____ Assinatura: ____________________ <span class="mut">· Aprovação pelo WhatsApp: responda "APROVADO".</span></p>`,'Aprovacao-arte-'+o.n+'-'+(i+1),dmsg('arte',o),o,'arte')}
 
 /* PRODUÇÃO */
 let pxo=new Set(),pxl=[],pfo='todos',pq2=null,cs='loja',cso=false,pmd=false;
@@ -754,7 +760,7 @@ function histL(){const q=hqs.trim(),qn=/^\d+$/.test(q),l=histRows().filter(r=>!q
   ${hsn==r.n?`<div class="mut">${db.hist.filter(h=>h.n==r.n).map(h=>`<div>${esc(h.ts)} · ${esc(h.ev)}${h.tx?' — '+esc(h.tx):''}${h.v!=null?' · '+fmt(h.v):''}</div>`).join('')||'<div>Sem eventos registrados.</div>'}${r.x?`<div style="margin-top:6px"><b>Registro excluído em ${esc(r.x.em)}</b>${r.x.mt?' — motivo: '+esc(r.x.mt):''}<br>${r.x.it.map(i=>esc(i.d)+' ('+fm(i.q)+') '+fmt(i.t)).join('; ')}<br>Pagamentos: ${r.x.pays.map(p=>fmt(p.v)+' '+esc(p.f)).join(', ')||'nenhum'}</div>`:''}</div>`:''}</div>`).join('')||'<div class="item mut">Nenhum registro encontrado.</div>'}
 
 /* CONFIGURAÇÕES */
-const CS=[['loja','Dados da loja'],['taxas','Taxas de entrega'],['msgs','Mensagens de status'],['prod','Produtos (código e markup)'],['prc','Produção (entrada mínima)'],['imp','Impressão e PDF'],['hist','Histórico geral'],['dados','Dados e backup']];
+const CS=[['loja','Dados da loja'],['taxas','Taxas de entrega'],['msgs','Mensagens de status'],['docm','Mensagens dos documentos'],['prod','Produtos (código e markup)'],['prc','Produção (entrada mínima)'],['imp','Impressão e PDF'],['hist','Histórico geral'],['dados','Dados e backup']];
 function vCfg(){const e=db.emp,F=[['nome','Nome da loja'],['end','Endereço'],['tel','Telefone / WhatsApp'],['ig','Instagram'],['cnpj','CNPJ (opcional)'],['pix','Chave Pix'],['titular','Titular do Pix']];
   const S={
   loja:()=>`<div class="form"><b>Dados da loja (aparecem no PDF)</b><div class="g2">${F.map(([k,l])=>`<label>${l}<input value="${esc(e[k])}" onchange="db.emp.${k}=this.value;save()"></label>`).join('')}</div>
@@ -762,6 +768,7 @@ function vCfg(){const e=db.emp,F=[['nome','Nome da loja'],['end','Endereço'],['
   taxas:()=>`<div class="form"><b>Taxas de entrega</b><div class="g2"><label>Nome da taxa (ex.: Área 1)<input id="xn"></label><label>Valor cobrado do cliente (R$)<input id="xv" type="number" step="any"></label><label>Custo da entrega, o que você paga (R$)<input id="xc" type="number" step="any"></label></div><button class="pri" onclick="addX()">Adicionar taxa</button>
   ${db.tx.map(x=>`<div class="row">${esc(x.nome)} · ${fmt(x.valor)} <span class="mut">custo ${fmt(x.custo)}</span><span class="acts"><button onclick="txPop(${x.id})">Editar</button><button class="del" onclick="db.tx=db.tx.filter(y=>y.id!=${x.id});save();render()">Excluir</button></span></div>`).join('')}<div class="mut">Ao editar uma taxa, a mudança vale só para novos pedidos e vendas. Os registros antigos mantêm o valor da época.</div></div>`,
   msgs:()=>`<div class="form"><b>Mensagens de status (use {nome}, {n}, {prev})</b>${ET.map((t,i)=>`<label>${t}<textarea rows="2" onchange="db.msg[${i}]=this.value;save()">${esc(db.msg[i])}</textarea></label>`).join('')}</div>`,
+  docm:()=>`<div class="form"><b>Mensagens que acompanham os documentos (WhatsApp)</b><div class="mut">Use {nome}, {n}, {valor}, {pago}, {saldo}, {total} e {prev}. {valor} é o que foi recebido naquele recibo (no recibo e no cupom da venda, o total pago). Se o cliente não tiver nome cadastrado, o {nome} some sozinho.</div>${DML.map(([k,t])=>`<label>${t}<textarea rows="2" onchange="db.dm.${k}=this.value;save()">${esc(db.dm[k])}</textarea></label>`).join('')}<label><input type="checkbox" ${db.cfg.rvm?'checked':''} onchange="db.cfg.rvm=this.checked;save()">Revisar e editar a mensagem antes de abrir o WhatsApp</label><div class="acts"><button onclick="db.dm=Object.assign({},DM0);save();render()">Restaurar sugestões</button></div></div>`,
   prod:()=>`<div class="form"><b>Produtos: código e markup</b><label>Quantidade de dígitos do código automático (completa com zeros à esquerda; ex.: 4 gera 0001, 0002, 0003)<input type="number" min="0" max="12" value="${db.cfg.dig}" onchange="db.cfg.dig=Math.max(0,Math.min(12,parseInt(this.value)||0));save();render()"></label><div class="mut">Próximo código automático: <b>${esc(nextCod())}</b></div><label>Markup padrão (%) para calcular o preço de venda sobre o custo<input type="number" min="0" step="any" value="${db.cfg.mk}" onchange="mkSet(this.value)"></label><div class="mut">Usado nos produtos em que a caixa "Calcular pelo markup" está marcada. Ao mudar o percentual, esses produtos são recalculados.</div></div>`,
   prc:()=>`<div class="form"><b>Produção: entrada mínima</b><label>Entrada mínima para liberar a produção (% do valor do pedido)<input type="number" min="0" max="100" step="any" value="${ent()}" onchange="db.cfg.ent=Math.max(0,Math.min(100,+this.value||0));save();render()"></label><div class="mut">Qualquer valor de entrada pode ser registrado. A produção só é liberada quando o total pago alcança esse percentual; até lá o pedido fica "Aguardando liberação". O mesmo percentual aparece nas condições do PDF e do WhatsApp. Com 0%, a produção é liberada sem pagamento.</div></div>`,
   imp:()=>`<div class="form"><b>Formato de cada documento</b>${[['venda','Venda (cupom)'],['orc','Orçamento'],['rec','Recibo de pagamento'],['ped','Pedido (comprovante)'],['arte','Aprovação de arte']].map(([k,t])=>`<label>${t}<select onchange="db.cfg.fmt.${k}=this.value;save()">${PGL.map(([v,l])=>`<option value="${v}" ${db.cfg.fmt[k]==v?'selected':''}>${l}</option>`).join('')}</select></label>`).join('')}<label>Largura da bobina personalizada (mm)<input type="number" min="40" max="120" value="${db.cfg.bw}" onchange="db.cfg.bw=Math.max(40,Math.min(120,+this.value||80));save()"></label><div class="mut">As bobinas mais comuns de impressora térmica são de 58 mm e de 80 mm, com altura automática. Teste na sua impressora e, se precisar, use a largura personalizada. Na tela de impressão do navegador, escolha a impressora e o papel correspondentes.</div></div>
