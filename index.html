@@ -49,7 +49,7 @@ dialog{width:min(840px,96vw);border:0;border-radius:10px;padding:16px}dialog::ba
 #print table{width:100%;border-collapse:collapse;margin:10px 0}#print th,#print td{border-bottom:1px solid #999;padding:5px;text-align:left}
 #print .big{font-size:17px;font-weight:bold;text-align:right}#print .bx{border:1px solid #999;padding:8px;margin:8px 0}}
 @media(max-width:720px){body{font-size:15px}#main{padding:8px}button,input,select,textarea{font-size:16px;min-height:40px}.g2{grid-template-columns:1fr}.it{grid-template-columns:1fr 1fr}.it .c1{grid-column:1/-1}.br{grid-template-columns:90px 1fr 84px}dialog{width:100vw;max-width:100vw;min-height:100vh;border-radius:0;padding:10px}.acts button{flex:1 1 auto}.ex input,.ex select{width:100%}}.pagehd{display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:8px}.pagehd h3{margin:0;font-size:18px}.pagehd button{font-size:18px;line-height:1;padding:6px 12px}
-#dq{max-width:1000px;margin:14px auto;padding:14px;background:var(--pan);border:1px solid var(--line);border-radius:8px}
+#dq,#dc{max-width:1000px;margin:14px auto;padding:14px;background:var(--pan);border:1px solid var(--line);border-radius:8px}
 #dp,#dnp,#dd,#dx,#dtx,#dpe{width:min(520px,96vw);min-height:0}
 .entb{background:#FFF6D6;border:2px solid #E0A800;border-radius:8px;padding:8px 10px;margin:12px 0}.entb>b{font-size:15px}
 .px .hd{display:flex;justify-content:space-between;gap:8px;cursor:pointer;align-items:center}
@@ -72,7 +72,7 @@ dialog{width:min(840px,96vw);border:0;border-radius:10px;padding:16px}dialog::ba
 @media(max-width:720px){.kpis{grid-template-columns:1fr 1fr}.kpi .v{font-size:18px}}
 @media(max-width:720px){header{padding:0 10px}#tabs{position:fixed;left:0;top:46px;bottom:0;height:auto;z-index:20;flex:none}#tabs:not(.sm){box-shadow:2px 0 12px #0004}#shell{padding-left:54px}}
 .tb{width:100%;border-collapse:collapse}.tb th,.tb td{padding:6px;border-bottom:1px solid var(--line);text-align:left;vertical-align:middle}.tb th{font-size:12px;color:var(--mut);font-weight:600}.tb input{margin:0}.tb .n{text-align:right;white-space:nowrap}
-@media(max-width:720px){#dq{margin:8px;padding:10px}.tb input{min-height:36px}}
+@media(max-width:720px){#dq,#dc{margin:8px;padding:10px}.tb input{min-height:36px}}
 </style><style id="pg"></style></head><body>
 <header><button id="mn" type="button" onclick="toggleNav()" aria-label="Menu" title="Menu">☰</button><b>Gestão da Gráfica</b><button id="cb" type="button" onclick="calcT()" title="Calculadora" aria-label="Calculadora">🧮</button></header><div id="shell"><nav id="tabs"></nav><div id="cont"><main id="main"></main>
 
@@ -86,11 +86,19 @@ dialog{width:min(840px,96vw);border:0;border-radius:10px;padding:16px}dialog::ba
 <div id="q-eh" class="nv"></div>
 <label>Observações<textarea id="q-o" rows="2"></textarea></label>
 <div id="q-pg"></div>
-<div class="row"><span><b>Total: <span id="q-t"></span></b><br><span class="mut" id="q-l"></span></span><span class="acts"><button onclick="qClose()">Fechar</button><button class="pri" onclick="saveQ()">Salvar</button></span></div></section></div></div>
+<div class="row"><span><b>Total: <span id="q-t"></span></b><br><span class="mut" id="q-l"></span></span><span class="acts"><button onclick="qClose()">Fechar</button><button class="pri" onclick="saveQ()">Salvar</button></span></div></section>
+<section id="dc" hidden><div class="pagehd"><h3 id="dct"></h3><button type="button" onclick="cotClose()" title="Fechar" aria-label="Fechar">✕</button></div>
+<div class="mut">Cada linha é uma opção que o cliente poderá escolher. Os valores não são somados.</div>
+<div class="g2" style="margin-top:8px"><label>Cliente (opcional)<select id="c-c"></select></label><label>Data da cotação<input type="date" id="c-d"></label><label>Validade da cotação (dias)<input type="number" id="c-v"></label></div>
+<div id="c-i" style="margin-top:8px"></div>
+<button onclick="cits.push(newRow());cRows()">+ Produto</button>
+<label>Observações<textarea id="c-o" rows="2"></textarea></label>
+<div class="row"><span class="mut">Sem total: o valor de cada opção aparece separado.</span><span class="acts"><button onclick="cotClose()">Fechar</button><button onclick="cotSave()">Salvar</button><button onclick="const c=cotSave(true);if(c)cotPdf(c.id)">Gerar PDF</button><button class="pri" onclick="const c=cotSave(true);if(c)cotConvPop(c.id)">Converter em orçamento</button></span></div></section></div></div>
 <dialog id="dp"></dialog>
 <dialog id="dd"></dialog>
 <dialog id="dtx"></dialog>
 <dialog id="dmg"></dialog>
+<dialog id="dcv"></dialog>
 <dialog id="dpe"></dialog>
 <dialog id="dx"></dialog>
 <aside id="calcp" hidden aria-label="Calculadora"><div class="pagehd"><h3>Calculadora</h3><button type="button" onclick="calcT()" aria-label="Fechar" title="Fechar">✕</button></div><div id="c-h" class="mut" style="min-height:18px;text-align:right"></div><div id="c-d" class="cd">0</div><div class="ck" id="c-k"></div><div class="acts" style="margin-top:10px"><button type="button" onclick="calcCp()">Copiar resultado</button></div></aside>
@@ -114,14 +122,14 @@ const ST={aberto:'Aberto',aprovado:'Aprovado',executado:'Executado',pago:'Pago',
 const FP=['Pix','Cartão de débito','Cartão de crédito','Dinheiro (na loja)','Outra forma'];
 const MSG0=ET.map(e=>`Olá, {nome}! Seu pedido nº {n} está na etapa: ${e}. Previsão de entrega: {prev}.`);
 MSG0[4]='Olá, {nome}! Seu pedido nº {n} foi finalizado. Você vai retirar na loja ou prefere entrega?';
-const DM0={rec:'Olá, {nome}! Segue o recibo do pedido nº {n} em PDF.',recv:'Olá, {nome}! Segue o recibo da venda nº {n} em PDF.',cup:'Olá, {nome}! Segue o comprovante da venda nº {n}.',ped:'Olá, {nome}! Segue o comprovante do pedido nº {n}.',arte:'Olá, {nome}! Segue a arte do pedido nº {n} para aprovação em PDF. Confira tudo e responda APROVADO.',orc:'Olá, {nome}! Segue o orçamento nº {n} em PDF.'};
-const DML=[['rec','Recibo de pagamento do pedido'],['recv','Recibo da venda'],['cup','Cupom da venda'],['ped','Comprovante do pedido'],['arte','Aprovação de arte'],['orc','Orçamento']];
+const DM0={rec:'Olá, {nome}! Segue o recibo do pedido nº {n} em PDF.',recv:'Olá, {nome}! Segue o recibo da venda nº {n} em PDF.',cup:'Olá, {nome}! Segue o comprovante da venda nº {n}.',ped:'Olá, {nome}! Segue o comprovante do pedido nº {n}.',arte:'Olá, {nome}! Segue a arte do pedido nº {n} para aprovação em PDF. Confira tudo e responda APROVADO.',orc:'Olá, {nome}! Segue o orçamento nº {n} em PDF.',cot:'Olá, {nome}! Segue a cotação nº {n} em PDF. Os valores são de cada opção, sem soma. É só me dizer o que você escolheu.'};
+const DML=[['rec','Recibo de pagamento do pedido'],['recv','Recibo da venda'],['cup','Cupom da venda'],['ped','Comprovante do pedido'],['arte','Aprovação de arte'],['orc','Orçamento'],['cot','Cotação']];
 let db,tab='ven',flt='todos',edit=null,its=[],pgq=false,pgv=false,vsd=null,vdm='r',hc=null,ek=null,po=null,pf='and',di={},dl=[],dk=[];
-function fresh(){return{emp:{},msg:MSG0,dm:Object.assign({},DM0),cli:[],it:[],kits:[],par:[],tx:[],orc:[],id:1,seq:1,cfg:{dig:4,mk:0,ent:30,fmt:fmt0(),bw:80,avs:avs0(),rod:'Documento sem valor fiscal'},hist:[],del:[]}}
-function fmt0(){return{venda:'b80',orc:'A4',rec:'A5',ped:'A6',arte:'A4'}}
+function fresh(){return{emp:{},msg:MSG0,dm:Object.assign({},DM0),cot:[],cseq:1,cli:[],it:[],kits:[],par:[],tx:[],orc:[],id:1,seq:1,cfg:{dig:4,mk:0,ent:30,fmt:fmt0(),bw:80,avs:avs0(),rod:'Documento sem valor fiscal'},hist:[],del:[]}}
+function fmt0(){return{venda:'b80',orc:'A4',cot:'A4',rec:'A5',ped:'A6',arte:'A4'}}
 function avs0(){return['A cor impressa pode variar de 5% a 10%, para mais ou para menos, em relação à cor vista na tela.','Confira todos os textos, a ortografia, telefones, endereços, CNPJ, redes sociais, preços e datas. Depois de aprovada, a arte é impressa exatamente como está.','O corte pode variar de 1 a 2 mm. Itens muito próximos da borda podem ser cortados.','Imagens de baixa resolução podem sair pixeladas na impressão.','Cores especiais (neon, metálico e tons sob medida) não são reproduzidas fielmente na impressão digital.','O prazo de entrega começa a contar a partir da aprovação da arte.','Alterações depois da aprovação podem ter custo adicional e novo prazo.','A aprovação pelo WhatsApp vale como assinatura; a data e a hora ficam registradas.']}
 const hlog=(o,ev,tx,v)=>db.hist.push({n:o.n,ts:agora(),ev,tx:tx||'',v:v==null?null:v});
-function norm(d){d=Object.assign(fresh(),d);d.cfg=Object.assign({dig:4,mk:0,ent:30},d.cfg||{});d.cfg.fmt=Object.assign(fmt0(),d.cfg.fmt||{});d.dm=Object.assign({},DM0,d.dm||{});if(!d.cfg.bw)d.cfg.bw=80;if(!d.cfg.avs)d.cfg.avs=avs0();if(d.cfg.rod==null)d.cfg.rod='Documento sem valor fiscal';d.par.forEach(p=>{if(!p.tipo)p.tipo='Parceira'});d.orc.forEach(o=>{o.it.forEach((r,i)=>{r.rid=r.rid||'r'+o.id+'_'+i;r.cu=r.cu||0;r.cpu=r.cpu||0});o.pays=o.pays||[];o.hp=o.hp||[];if(!o.venda&&o.ped===undefined)o.ped=o.pays.length&&!o.est&&!['recusado','arquivado'].includes(o.st)?1:0;if(o.dp){o.aj=rnd((+o.aj||0)-sub(o)*o.dp/100);delete o.dp}if(!o.ln){o.ln=[];sync(o);if(o.tl&&o.ln[0])o.ln[0].tl=o.tl;delete o.tl}if(!o.venda&&!o.ped&&o.conf&&!o.est&&!['recusado','arquivado'].includes(o.st))o.ped=1;if(o.tx&&!o.txv){const f=d.tx.find(x=>x.id==o.tx);if(f)o.txv={valor:f.valor,custo:f.custo}}(o.ln||[]).forEach(l=>{if(l.ex&&!l.exv){const f=d.tx.find(x=>x.id==l.ex);if(f)l.exv={valor:f.valor,custo:f.custo}}})});d.hist=d.hist||[];d.del=d.del||[];d.seq=Math.max(+d.seq||1,...d.orc.map(o=>o.n+1),...d.del.map(x=>x.n+1));return d}
+function norm(d){d=Object.assign(fresh(),d);d.cfg=Object.assign({dig:4,mk:0,ent:30},d.cfg||{});d.cfg.fmt=Object.assign(fmt0(),d.cfg.fmt||{});d.dm=Object.assign({},DM0,d.dm||{});d.cot=d.cot||[];d.cseq=Math.max(+d.cseq||1,...d.cot.map(c=>c.n+1));if(!d.cfg.bw)d.cfg.bw=80;if(!d.cfg.avs)d.cfg.avs=avs0();if(d.cfg.rod==null)d.cfg.rod='Documento sem valor fiscal';d.par.forEach(p=>{if(!p.tipo)p.tipo='Parceira'});d.orc.forEach(o=>{o.it.forEach((r,i)=>{r.rid=r.rid||'r'+o.id+'_'+i;r.cu=r.cu||0;r.cpu=r.cpu||0});o.pays=o.pays||[];o.hp=o.hp||[];if(!o.venda&&o.ped===undefined)o.ped=o.pays.length&&!o.est&&!['recusado','arquivado'].includes(o.st)?1:0;if(o.dp){o.aj=rnd((+o.aj||0)-sub(o)*o.dp/100);delete o.dp}if(!o.ln){o.ln=[];sync(o);if(o.tl&&o.ln[0])o.ln[0].tl=o.tl;delete o.tl}if(!o.venda&&!o.ped&&o.conf&&!o.est&&!['recusado','arquivado'].includes(o.st))o.ped=1;if(o.tx&&!o.txv){const f=d.tx.find(x=>x.id==o.tx);if(f)o.txv={valor:f.valor,custo:f.custo}}(o.ln||[]).forEach(l=>{if(l.ex&&!l.exv){const f=d.tx.find(x=>x.id==l.ex);if(f)l.exv={valor:f.valor,custo:f.custo}}})});d.hist=d.hist||[];d.del=d.del||[];d.seq=Math.max(+d.seq||1,...d.orc.map(o=>o.n+1),...d.del.map(x=>x.n+1));return d}
 function load(){try{return norm(JSON.parse(localStorage.getItem(K))||{})}catch(e){return fresh()}}
 function save(){try{localStorage.setItem(K,JSON.stringify(db))}catch(e){alert('Não foi possível salvar. O armazenamento do navegador pode estar cheio.')}if(typeof bkDirty=='function')bkDirty()}
 const esc=s=>String(s??'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
@@ -180,12 +188,13 @@ function bkUI(){const b=$('#bk-box');if(b)b.innerHTML=bkH();bkBn()}
 setInterval(bkTick,30000);document.addEventListener('visibilitychange',()=>{if(!document.hidden&&BK.email&&BK.auto)bkDue=Date.now()+2000});setTimeout(()=>{if(BK.email&&BK.auto)bkDue=Date.now()+2000;bkBn()},1500);
 
 function render(){
- $('#tabs').innerHTML=[['ven','🛒','Vendas'],['com','💼','Comercial'],['ped','📋','Pedidos'],['prd','🏭','Produção'],['cli','👥','Clientes'],['it','📦','Produtos'],['est','📊','Estatísticas'],['cfg','⚙️','Configurações']].map(([k,i,l])=>`<button class="${tab==k?'on':''}" onclick="goTab('${k}')" title="${l}" aria-label="${l}"><span class="ic">${i}</span><span class="lb">${l}</span></button>`).join('');
- $('#main').innerHTML=pgv?vPDV():{ven:vVen,com:vOrc,ped:vPed,prd:vProc,cli:vCli,it:vProd,kit:vKit,est:vEst,cfg:vCfg}[tab]();if(pgv)vpInit()}
+ $('#tabs').innerHTML=[['ven','🛒','Vendas'],['com','💼','Comercial'],['cot','🏷️','Cotação'],['ped','📋','Pedidos'],['prd','🏭','Produção'],['cli','👥','Clientes'],['it','📦','Produtos'],['est','📊','Estatísticas'],['cfg','⚙️','Configurações']].map(([k,i,l])=>`<button class="${tab==k?'on':''}" onclick="goTab('${k}')" title="${l}" aria-label="${l}"><span class="ic">${i}</span><span class="lb">${l}</span></button>`).join('');
+ $('#main').innerHTML=pgv?vPDV():{ven:vVen,com:vOrc,cot:vCot,ped:vPed,prd:vProc,cli:vCli,it:vProd,kit:vKit,est:vEst,cfg:vCfg}[tab]();if(pgv)vpInit()}
 function setNav(sm){$('#tabs').classList.toggle('sm',sm);try{localStorage.setItem('gg_nav',sm?'1':'0')}catch(e){}}
 function toggleNav(){setNav(!$('#tabs').classList.contains('sm'))}
 function goTab(k){if(k=='orc')k='com';if(pgv){if(vsd&&!vsd.ro&&its.length&&!confirm('Fechar a venda? Os produtos lançados serão descartados.'))return;pgv=false;vsd=null;its=[]}
  if(pgq){pgq=false;$('#dq').hidden=true;$('#main').hidden=false}
+ if(pgc){pgc=false;$('#dc').hidden=true;$('#main').hidden=false}
  tab=k;po=null;if(k=='cfg')cso=false;if(k=='prd')pq2=null;if(innerWidth<=720)setNav(true);render()}
 
 /* VENDA (PDV) */
@@ -449,7 +458,7 @@ function recibo(o,i){if(o.venda)return reciboV(o);const c=cli(o.cid),p=o.pays[i]
  'Recibo-'+o.n+'-'+(i+1),dmsg('rec',o,i),o,'rec')}
 function txt(o){const c=cli(o.cid),T=tot(o);return `*Orçamento nº ${o.n}*${db.emp.nome?' - '+db.emp.nome:''}\nCliente: ${c?c.nome:''}\n\n`+o.it.map(r=>`${r.d} - ${fmt(r.t)}`).join('\n')+(hasEnt(o)?`\nEntrega${o.gr?' (grátis)':''}${o.ed?' (paga ao entregador)':''}: ${fmt(entV(o))}`:'')+`\n\n*Total: ${fmt(T)}*\nÀ vista no Pix (${fm(dv(o))}% de desconto): ${fmt(avT(o))}\nEntrada de ${fm(ent())}%: ${fmt(T*ent()/100)}\n2x no cartão sem juros: ${fmt(T/2)} cada\nPrevisão de produção: ${prazo(o)} dias úteis`}
 function wa(o,t){const c=cli(o.cid);window.open('https://wa.me/'+(c&&(c.wa||c.tel)?phone(c.wa||c.tel):'')+'?text='+encodeURIComponent(t),'_blank')}
-function dmsg(k,o,i){const c=cli(o.cid),T=tot(o),pg=paid(o),p=i==null?null:o.pays[i],v=p?p.v:pg;let t=(db.dm&&db.dm[k])||DM0[k];if(!(c&&c.nome))t=t.replace(/,?\s*\{nome\}/g,'');const m={nome:c?c.nome:'',n:o.n,valor:fmt(v),pago:fmt(pg),saldo:fmt(T-pg),total:fmt(T),prev:prevD(o)};return t.replace(/\{(\w+)\}/g,(x,y)=>y in m?m[y]:x)}
+function dmsg(k,o,i){const c=cli(o.cid),T=o.cot?0:tot(o),pg=o.cot?0:paid(o),p=i==null||o.cot?null:o.pays[i],v=p?p.v:pg;let t=(db.dm&&db.dm[k])||DM0[k];if(!(c&&c.nome))t=t.replace(/,?\s*\{nome\}/g,'');const m={nome:c?c.nome:'',n:o.n,valor:fmt(v),pago:fmt(pg),saldo:fmt(T-pg),total:fmt(T),prev:prevD(o)};return t.replace(/\{(\w+)\}/g,(x,y)=>y in m?m[y]:x)}
 let _dmo=null;
 function sendM(o,msg){if(!db.cfg.rvm)return wa(o,msg);_dmo=o;$('#dmg').innerHTML=`<div class="pagehd"><h3>Mensagem ao cliente</h3><button type="button" onclick="$('#dmg').close()" aria-label="Fechar" title="Fechar">✕</button></div><label>Edite se precisar. Só vale para este envio.<textarea id="dmg-t" rows="6">${esc(msg)}</textarea></label><div class="acts" style="justify-content:flex-end;margin-top:8px"><button onclick="$('#dmg').close()">Cancelar</button><button class="pri" onclick="const t=$('#dmg-t').value;$('#dmg').close();wa(_dmo,t)">Abrir WhatsApp</button></div>`;$('#dmg').showModal()}
 function wpp(id){const o=get(id);wa(o,txt(o))}
@@ -508,7 +517,7 @@ async function bx(k){const f=await fget(k);if(!f)return alert('Arquivo não enco
 /* CLIENTES */
 
 /* DOCUMENTOS: CUPOM, PEDIDO E APROVAÇÃO DE ARTE */
-const APP_V='2.5';
+const APP_V='2.6';
 const PGL=[['A4','A4'],['A5','A5'],['A6','A6'],['b58','Bobina 58 mm'],['b80','Bobina 80 mm'],['bc','Bobina personalizada']];
 function cupomV(o){const c=cli(o.cid),e=db.emp,sb=sub(o);
   pr(`<div style="text-align:center"><b>${esc(e.nome||'Minha loja')}</b><br>${[e.end,e.tel&&'Tel/WhatsApp: '+e.tel,e.cnpj&&'CNPJ: '+e.cnpj].filter(Boolean).map(esc).join('<br>')}</div><hr><b>VENDA Nº ${o.n}</b> · ${dt(o.data)}<br>${c?'Cliente: '+esc(c.nome)+'<br>':''}<hr>
@@ -629,6 +638,8 @@ function prPop(id,dup){const src=id?db.it.find(x=>x.id==id):dup?db.it.find(x=>x.
   <div class="g2"><label>Categoria<input id="pf-cat" list="pf-cl" value="${v('cat')}" oninput="pfSub()" autocomplete="off"></label><label>Subcategoria<input id="pf-sub" list="pf-sl" value="${v('sub')}" autocomplete="off"></label></div>
   <datalist id="pf-cl">${cats.map(c=>`<option value="${esc(c)}">`).join('')}</datalist><datalist id="pf-sl"></datalist>
   <label>Marca<input id="pf-mar" list="pf-ml" value="${v('marca')}" placeholder="Ex.: BIC, ou o nome da sua empresa" autocomplete="off"></label><datalist id="pf-ml">${marcas.map(m=>`<option value="${esc(m)}">`).join('')}</datalist>
+  <div class="g2"><label>Tamanho<input id="pf-tam" value="${v('tam')}" placeholder="Ex.: 5x5 cm" autocomplete="off"></label><label>Material<input id="pf-mat" value="${v('mat')}" placeholder="Ex.: manta magnética" autocomplete="off"></label></div>
+  <label>Acabamento<input id="pf-acb" value="${v('acab')}" placeholder="Ex.: laminação fosca, corte reto" autocomplete="off"></label>
   <div class="g2 np" style="${h(tp!='lote')}"><div><label><span id="pf-vl">${tp=='m2'?'Preço de venda por m² (R$)':'Preço de venda (R$)'}</span><input id="pf-v" type="number" step="any" min="0" value="${pv??''}" ${i.mk?'readonly':''}></label><label style="margin:0"><input type="checkbox" id="pf-mk" ${i.mk?'checked':''} onchange="pfMk()"> Calcular pelo markup (${+db.cfg.mk||0}%)</label></div>
   <div><label>Preço promocional (R$)<input id="pf-pr" type="number" step="any" min="0" value="${i.tipo=='lote'?'':(i.pr??'')}"></label></div></div><label style="margin:6px 0"><input type="checkbox" id="pf-po" onchange="pfNd()" ${i.promoOn?'checked':''}> Promoção ativa (usa o preço promocional${tp=='lote'?' de cada lote':''})</label><label style="margin:6px 0"><input type="checkbox" id="pf-nd" onchange="pfNd()" ${i.nd?'checked':''}> Não aplicar desconto (o produto não recebe desconto mesmo que a venda ou a lista tenha)</label><div class="warn" id="pf-nw" ${i.promoOn||i.nd||arteG(i)?'':'hidden'}>⚠ Este produto não está apto a receber desconto (promoção, arte gráfica ou "Não aplicar desconto").</div>
   <div class="g2"><label class="np" style="${h(tp!='lote')}"><span id="pf-cl2">${tp=='m2'?'Preço de custo por m² (R$)':'Preço de custo (R$)'}</span><input id="pf-c" type="number" step="any" min="0" value="${pc??''}" oninput="pfMk()"></label>
@@ -640,7 +651,7 @@ function prPop(id,dup){const src=id?db.it.find(x=>x.id==id):dup?db.it.find(x=>x.
   <div class="g2"><label>Tipo de produção<select id="pf-pd" onchange="pfPd()"><option value="local">Própria</option><option value="terc" ${i.prod=='terc'?'selected':''}>Terceirizada</option><option value="pronta" ${i.prod=='pronta'?'selected':''}>Sem produção (pronta entrega)</option></select></label>
   <label>Fornecedor<select id="pf-fo" ${i.prod=='terc'?'':'disabled'}><option value="">—</option>${pars.map(x=>`<option value="${x.id}" ${i.par==x.id?'selected':''}>${esc(x.nome)}</option>`).join('')}</select></label>
   <label>Prazo de produção (dias úteis)<input id="pf-d" type="number" value="${v('dias')}"></label></div>
-  <label>Observação<textarea id="pf-o" rows="2">${v('obs')}</textarea></label>
+  <label>Observação (aparece na cotação)<textarea id="pf-o" rows="2">${v('obs')}</textarea></label>
   <div class="acts" style="justify-content:flex-end;margin-top:8px"><button type="button" onclick="$('#dpr').close()">Voltar</button><button type="button" class="pri" onclick="prSave()">Salvar</button></div>`;
   pfSub();$('#dpr').showModal();$('#pf-n').focus()}
 function pfSub(){const c=($('#pf-cat').value||'').trim();$('#pf-sl').innerHTML=[...new Set(db.it.filter(x=>(x.cat||'').trim()==c).map(x=>x.sub).filter(Boolean))].map(x=>`<option value="${esc(x)}">`).join('')}
@@ -658,7 +669,7 @@ function lCalc(){const a=$('#pf-lmk');if(a&&a.checked)$('#l-t').value=mkv(+$('#l
 function lMk(){const a=$('#pf-lmk').checked;$('#l-t').readOnly=a;if(a){dl=dl.map(l=>({...l,t:mkv(l.c)}));$('#l-list').innerHTML=lotesH();lCalc()}}
 function addL(){const q=+$('#l-q').value,mkL=$('#pf-lmk')&&$('#pf-lmk').checked,t=mkL?mkv(+$('#l-c').value||0):+$('#l-t').value;if(!q||!t)return;const o={q,t,c:+$('#l-c').value||0,d:+$('#l-d').value||0,pr:+$('#l-p').value||0};if(le>=0&&dl[le])dl[le]=o;else dl.push(o);dl.sort((a,b)=>a.q-b.q);lReset();$('#l-list').innerHTML=lotesH()}
 function prSave(){const tp=$('#pf-tp').value,g=x=>$('#pf-'+x).value.trim(),sem=$('#pf-se').checked,terc=$('#pf-pd').value=='terc',
-  d={nome:g('n'),cat:g('cat'),sub:g('sub'),marca:g('mar'),tipo:tp,un:g('u')||'un',prod:$('#pf-pd').value,par:terc?(+$('#pf-fo').value||null):null,dias:+g('d')||0,promoOn:$('#pf-po').checked,obs:g('o'),semEst:sem,est:sem||g('est')===''?null:+g('est'),mk:$('#pf-mk').checked?1:0,nd:$('#pf-nd').checked?1:0};
+  d={nome:g('n'),cat:g('cat'),sub:g('sub'),marca:g('mar'),tam:g('tam'),mat:g('mat'),acab:g('acb'),tipo:tp,un:g('u')||'un',prod:$('#pf-pd').value,par:terc?(+$('#pf-fo').value||null):null,dias:+g('d')||0,promoOn:$('#pf-po').checked,obs:g('o'),semEst:sem,est:sem||g('est')===''?null:+g('est'),mk:$('#pf-mk').checked?1:0,nd:$('#pf-nd').checked?1:0};
   if(!d.nome)return $('#pf-n').focus();
   d.cod=g('cod');if($('#pf-ca').checked&&!d.cod)d.cod=nextCod();{const du=codDup(d.cod,pe);if(du){alert('O código "'+d.cod+'" já é usado pelo produto "'+du.nome+'". Informe um código diferente.');return $('#pf-cod').focus()}}
   const cs=+g('c')||0,pvv=d.mk?mkv(cs):(+g('v')||0);
@@ -759,6 +770,62 @@ function histL(){const q=hqs.trim(),qn=/^\d+$/.test(q),l=histRows().filter(r=>!q
   return l.slice(0,60).map(r=>`<div class="item"><div class="row" style="cursor:pointer" onclick="hsn=hsn==${r.n}?null:${r.n};$('#hl').innerHTML=histL()"><span><b>Nº ${r.n}</b> · ${r.tipo} · ${esc(r.cli||'sem cliente')}</span><span><span class="tag">${r.st}</span> ${fmt(r.total)}</span></div>
   ${hsn==r.n?`<div class="mut">${db.hist.filter(h=>h.n==r.n).map(h=>`<div>${esc(h.ts)} · ${esc(h.ev)}${h.tx?' — '+esc(h.tx):''}${h.v!=null?' · '+fmt(h.v):''}</div>`).join('')||'<div>Sem eventos registrados.</div>'}${r.x?`<div style="margin-top:6px"><b>Registro excluído em ${esc(r.x.em)}</b>${r.x.mt?' — motivo: '+esc(r.x.mt):''}<br>${r.x.it.map(i=>esc(i.d)+' ('+fm(i.q)+') '+fmt(i.t)).join('; ')}<br>Pagamentos: ${r.x.pays.map(p=>fmt(p.v)+' '+esc(p.f)).join(', ')||'nenhum'}</div>`:''}</div>`:''}</div>`).join('')||'<div class="item mut">Nenhum registro encontrado.</div>'}
 
+/* COTAÇÃO */
+let cE=null,cits=[],pgc=false;
+const cget=id=>db.cot.find(c=>c.id==id),cSw=f=>{const s=its;its=cits;try{return f()}finally{its=s}};
+function cotNm(x){const it=db.it.find(y=>y.id==x.r.iid),kt=db.kits.find(y=>y.id==x.r.kid);return it?it.nome:kt?'Kit '+kt.nome:x.r.d}
+function cotGrp(c){const g=[];c.it.forEach(r=>{const k=r.kid?'k'+r.kid:r.iid?'i'+r.iid:'d'+r.d;let x=g.find(y=>y.k==k);if(!x){x={k,r,rows:[]};g.push(x)}x.rows.push(r)});return g}
+function vCot(){const l=db.cot.slice().sort((a,b)=>b.n-a.n);
+ return `<h3 style="margin:0 0 8px;font-size:16px">Cotação · consulta de preços</h3><div class="row"><span class="mut">Mostra o valor de cada opção, sem somar. Quando o cliente escolher, converta em orçamento.</span><button class="pri" onclick="cotOpen()">+ Nova cotação</button></div>
+ <div class="list">${l.map(c=>{const k=cli(c.cid);return `<div class="item"><div class="row"><b>Cotação nº ${c.n} · ${esc(k?k.nome:'(sem cliente)')}</b><span class="mut">${c.it.length} ${c.it.length==1?'opção':'opções'}</span></div><div class="mut">${dt(c.data)} · validade ${c.val} dias${c.conv?' · <span class="tag">Convertida no orçamento nº '+c.conv+'</span>':''}</div><div class="acts" style="margin-top:6px"><button onclick="cotOpen(${c.id})">Editar</button><button onclick="cotTxt(${c.id})">WhatsApp (texto)</button><button onclick="cotPdf(${c.id})">WhatsApp + PDF</button><button class="pri" onclick="cotConvPop(${c.id})">Converter em orçamento</button><button class="del" onclick="cotDel(${c.id})">Excluir</button></div></div>`}).join('')||'<div class="item mut">Nenhuma cotação ainda. Use "+ Nova cotação".</div>'}</div>`}
+function cotOpen(id){const c=id?cget(id):null;cE=c?c.id:null;
+ $('#dct').textContent=c?'Cotação nº '+c.n:'Nova cotação';
+ $('#c-c').innerHTML=cliOpts(c?c.cid:null);$('#c-d').value=c?c.data:hoje();$('#c-v').value=c?c.val:7;$('#c-o').value=c?c.obs||'':'';
+ cits=c?c.it.map(x=>JSON.parse(JSON.stringify(x))):[newRow()];
+ $('#dsrv').innerHTML=db.it.map(s=>`<option value="${esc(s.nome)}">`).join('')+db.kits.map(k=>`<option value="Kit: ${esc(k.nome)}">`).join('');
+ cRows();pgc=true;$('#main').hidden=true;$('#dc').hidden=false;window.scrollTo(0,0)}
+function cotClose(){pgc=false;$('#dc').hidden=true;$('#main').hidden=false;render()}
+function cRows(){$('#c-i').innerHTML=cits.map((r,i)=>{const it=db.it.find(x=>x.id==r.iid);return `<div class="rw"><div class="it">
+ <label class="c1">Produto<input id="cn${i}" list="dsrv" placeholder="Digite ou escolha um produto" value="${esc(r.d)}" onchange="cPick(${i},this.value)"></label>
+ <label>Quantidade<input type="number" step="any" value="${r.q}" oninput="cRc(${i},'q',this.value)"></label>
+ <label>Valor unitário (R$)<input type="number" step="any" id="cp${i}" value="${+(+r.p).toFixed(4)}" oninput="cRc(${i},'p',this.value)"></label>
+ <label>Valor da opção (R$)<input type="number" step="any" id="ct${i}" value="${+(+r.t).toFixed(2)}" oninput="cRc(${i},'t',this.value)"></label>
+ <label>Prazo (dias úteis)<input type="number" value="${r.dd||0}" oninput="cits[${i}].dd=+this.value"></label>
+ <button class="rm" onclick="cDup(${i})">+ Outra quantidade</button><button class="rm del" onclick="cits.splice(${i},1);cRows()">Remover</button></div>
+ ${it&&it.tipo=='m2'?`<div class="ex"><label>Largura (m)<input type="number" step="any" value="${r.w||''}" oninput="cits[${i}].w=this.value;cSw(()=>calc(${i}));cUpd(${i})"></label><label>Altura (m)<input type="number" step="any" value="${r.h||''}" oninput="cits[${i}].h=this.value;cSw(()=>calc(${i}));cUpd(${i})"></label>${it.mm?`<span class="mut">mínimo cobrado: ${fm(it.mm)} m²</span>`:''}</div>`:''}
+ ${it&&it.tipo=='lote'?`<div class="ex"><label>Lote (quantidade)<select onchange="cits[${i}].lq=+this.value;cSw(()=>calc(${i}));cRows()">${it.lotes.map((l,j)=>`<option value="${j}" ${(r.lq||0)==j?'selected':''}>${fm(l.q)} unid. - ${fmt(l.t)}</option>`).join('')}</select></label></div>`:''}</div>`}).join('')}
+function cPick(i,v){const r=cits[i],k=db.kits.find(x=>'Kit: '+x.nome==v),it=db.it.find(x=>x.nome.toLowerCase()==v.toLowerCase());r.d=v;r.iid=it?it.id:null;r.kid=k?k.id:null;delete r.kc;r.lq=0;r.w=r.h='';if(it||k){r.q=it&&it.tipo=='un'&&it.q?+it.q:1;cSw(()=>calc(i))}cRows()}
+function cRc(i,k,v){const r=cits[i],it=db.it.find(x=>x.id==r.iid);v=+v;r[k]=v;
+ if(it&&it.tipo=='m2'&&k=='q')cSw(()=>calc(i));else{if(k=='q'){if(r.p)r.t=rnd(v*r.p);else if(r.t&&v)r.p=r.t/v}if(k=='p')r.t=rnd(r.q*v);if(k=='t'&&r.q)r.p=v/r.q;r.cu=rnd(r.q*(r.cpu||0))}
+ cUpd(i)}
+function cUpd(i){const r=cits[i],p=$('#cp'+i),t=$('#ct'+i);if(p)p.value=+(+r.p).toFixed(4);if(t)t.value=+(+r.t).toFixed(2)}
+function cDup(i){const r=JSON.parse(JSON.stringify(cits[i]));r.rid='r'+(db.id++);cits.splice(i+1,0,r);cRows()}
+function cotSave(keep){const d={cid:+$('#c-c').value||null,data:$('#c-d').value||hoje(),val:+$('#c-v').value||7,obs:$('#c-o').value,it:cits.filter(x=>x.d.trim())};
+ if(!d.it.length){alert('Adicione pelo menos um produto.');return null}
+ let c;if(cE){c=cget(cE);Object.assign(c,d)}else{c={id:db.id++,n:db.cseq++,cot:1,...d};db.cot.push(c);cE=c.id}
+ save();if(!keep)cotClose();return c}
+function cotDel(id){const c=cget(id);if(!c||!confirm('Excluir a cotação nº '+c.n+'?'))return;db.cot=db.cot.filter(x=>x.id!=id);save();render()}
+function cotPdf(id){const c=cget(id);if(!c)return;const k=cli(c.cid),e=db.emp;
+ const gs=cotGrp(c).map(x=>{const it=db.it.find(y=>y.id==x.r.iid),nm=cotNm(x),inf=it?[['Tamanho',it.tam],['Material',it.mat],['Acabamento',it.acab]].filter(a=>a[1]).map(a=>a[0]+': '+esc(a[1])).join(' · '):'';
+  return `<div style="margin:10px 0;page-break-inside:avoid"><b style="font-size:1.1em">${esc(nm)}</b>${inf?'<div>'+inf+'</div>':''}${it&&it.obs?'<div>'+esc(it.obs).replace(/\n/g,'<br>')+'</div>':''}
+  <table><tr><th>Opção</th><th>Quantidade</th><th>Valor unitário</th><th>Valor</th><th>Prazo</th></tr>${x.rows.map(r=>{const l=it&&it.tipo=='lote'&&it.lotes[r.lq||0];return `<tr><td>${r.d&&r.d!=nm?esc(r.d):''}</td><td>${fm(r.q)} ${esc(r.u||'')}</td><td>${fmt(r.q?r.t/r.q:r.p)}${l&&l.q?'<br><small>'+fmt((r.q?r.t/r.q:r.p)/l.q)+' por unid.</small>':''}</td><td><b>${fmt(r.t)}</b></td><td>${r.dd?r.dd+' dias úteis':'—'}</td></tr>`}).join('')}</table></div>`}).join('');
+ pr(`${hdr(`<b>COTAÇÃO Nº ${c.n}</b><br>${dt(c.data)}`)}${cbox(k)}<p>Valores de cada opção, para você comparar e escolher. <b>Os valores não são somados</b>: o total só é calculado depois que você escolher o que vai levar.</p>${gs}
+ <div class="bx"><b>Informações importantes</b><br>Validade desta cotação: ${c.val} dias, a partir de ${dt(c.data)}.<br>O prazo de produção começa a contar a partir da aprovação da arte, sujeito à demanda.<br>Para iniciar a produção é necessária uma entrada de ${fm(ent())}%.<br>Formas de pagamento: Pix, cartão de débito e crédito ou dinheiro na loja.${e.pix?`<br>Chave Pix: <b>${esc(e.pix)}</b>${e.titular?' ('+esc(e.titular)+')':''}`:''}</div>${c.obs?'<p>'+esc(c.obs).replace(/\n/g,'<br>')+'</p>':''}`,
+ 'Cotacao-'+c.n+'-'+(k?k.nome:''),dmsg('cot',c),c,'cot')}
+function cotTxt(id){const c=cget(id);if(!c)return;const k=cli(c.cid);
+ let t=`*Cotação nº ${c.n}*${db.emp.nome?' - '+db.emp.nome:''}`+(k?`\nCliente: ${k.nome}`:'')+'\n';
+ cotGrp(c).forEach(x=>{const it=db.it.find(y=>y.id==x.r.iid),nm=cotNm(x),inf=it?[it.tam,it.mat,it.acab].filter(Boolean).join(' · '):'';t+=`\n*${nm}*`+(inf?`\n${inf}`:'');
+  x.rows.forEach(r=>{t+=`\n- ${r.d&&r.d!=nm?r.d+': ':''}${fm(r.q)} ${r.u||''} = ${fmt(r.t)}`+(r.q>1&&r.u!='lote'?` (${fmt(r.t/r.q)} cada)`:'')+(r.dd?` · ${r.dd} dias úteis`:'')})});
+ t+=`\n\nValores por opção, sem soma. Validade: ${c.val} dias.\nO prazo de produção conta a partir da aprovação da arte.`;wa(c,t)}
+function cotConvPop(id){const c=cget(id);if(!c)return;
+ $('#dcv').innerHTML=`<div class="pagehd"><h3>Converter em orçamento</h3><button type="button" onclick="$('#dcv').close()" aria-label="Fechar" title="Fechar">✕</button></div><div class="mut">Marque o que o cliente escolheu. Só esses itens vão para o orçamento.</div>${c.it.map((r,i)=>`<label class="row" style="justify-content:flex-start;gap:8px"><input type="checkbox" class="cv-k" value="${i}"><span>${esc(r.d)} · ${fm(r.q)} ${esc(r.u||'')} · <b>${fmt(r.t)}</b></span></label>`).join('')}<div class="acts" style="justify-content:flex-end;margin-top:8px"><button type="button" onclick="$('#dcv').close()">Voltar</button><button type="button" class="pri" onclick="cotConv(${c.id})">Criar orçamento</button></div>`;$('#dcv').showModal()}
+function cotConv(id){const c=cget(id),ix=[...document.querySelectorAll('.cv-k:checked')].map(x=>+x.value);if(!c)return;if(!ix.length)return alert('Marque pelo menos um item.');
+ const it=ix.map(i=>JSON.parse(JSON.stringify(c.it[i])));
+ it.forEach(r=>{r.rid='r'+(db.id++);if(!r.iid&&!r.kid){const n={id:db.id++,nome:r.d,tipo:'un',un:r.u,q:0,preco:r.q?r.t/r.q:r.p,cp:r.cpu||0,prod:'local',par:null,dias:r.dd||0};db.it.push(n);r.iid=n.id}});
+ const o={id:db.id++,n:db.seq++,st:'aberto',pays:[],ln:[],hp:[],venda:0,cid:c.cid,data:hoje(),it,obs:'',aj:0,dv:5,tx:null,txv:null,gr:false,ed:false,val:6,prev:Math.max(0,...it.map(r=>r.dd||0))};
+ db.orc.push(o);hlog(o,'Criado','Orçamento (da cotação nº '+c.n+')');sync(o);stat(o);c.conv=o.n;save();$('#dcv').close();
+ if(pgc){pgc=false;$('#dc').hidden=true;$('#main').hidden=false}tab='com';render();openQ(o.id)}
+
 /* CONFIGURAÇÕES */
 const CS=[['loja','Dados da loja'],['taxas','Taxas de entrega'],['msgs','Mensagens de status'],['docm','Mensagens dos documentos'],['prod','Produtos (código e markup)'],['prc','Produção (entrada mínima)'],['imp','Impressão e PDF'],['hist','Histórico geral'],['dados','Dados e backup']];
 function vCfg(){const e=db.emp,F=[['nome','Nome da loja'],['end','Endereço'],['tel','Telefone / WhatsApp'],['ig','Instagram'],['cnpj','CNPJ (opcional)'],['pix','Chave Pix'],['titular','Titular do Pix']];
@@ -771,7 +838,7 @@ function vCfg(){const e=db.emp,F=[['nome','Nome da loja'],['end','Endereço'],['
   docm:()=>`<div class="form"><b>Mensagens que acompanham os documentos (WhatsApp)</b><div class="mut">Use {nome}, {n}, {valor}, {pago}, {saldo}, {total} e {prev}. {valor} é o que foi recebido naquele recibo (no recibo e no cupom da venda, o total pago). Se o cliente não tiver nome cadastrado, o {nome} some sozinho.</div>${DML.map(([k,t])=>`<label>${t}<textarea rows="2" onchange="db.dm.${k}=this.value;save()">${esc(db.dm[k])}</textarea></label>`).join('')}<label><input type="checkbox" ${db.cfg.rvm?'checked':''} onchange="db.cfg.rvm=this.checked;save()">Revisar e editar a mensagem antes de abrir o WhatsApp</label><div class="acts"><button onclick="db.dm=Object.assign({},DM0);save();render()">Restaurar sugestões</button></div></div>`,
   prod:()=>`<div class="form"><b>Produtos: código e markup</b><label>Quantidade de dígitos do código automático (completa com zeros à esquerda; ex.: 4 gera 0001, 0002, 0003)<input type="number" min="0" max="12" value="${db.cfg.dig}" onchange="db.cfg.dig=Math.max(0,Math.min(12,parseInt(this.value)||0));save();render()"></label><div class="mut">Próximo código automático: <b>${esc(nextCod())}</b></div><label>Markup padrão (%) para calcular o preço de venda sobre o custo<input type="number" min="0" step="any" value="${db.cfg.mk}" onchange="mkSet(this.value)"></label><div class="mut">Usado nos produtos em que a caixa "Calcular pelo markup" está marcada. Ao mudar o percentual, esses produtos são recalculados.</div></div>`,
   prc:()=>`<div class="form"><b>Produção: entrada mínima</b><label>Entrada mínima para liberar a produção (% do valor do pedido)<input type="number" min="0" max="100" step="any" value="${ent()}" onchange="db.cfg.ent=Math.max(0,Math.min(100,+this.value||0));save();render()"></label><div class="mut">Qualquer valor de entrada pode ser registrado. A produção só é liberada quando o total pago alcança esse percentual; até lá o pedido fica "Aguardando liberação". O mesmo percentual aparece nas condições do PDF e do WhatsApp. Com 0%, a produção é liberada sem pagamento.</div></div>`,
-  imp:()=>`<div class="form"><b>Formato de cada documento</b>${[['venda','Venda (cupom)'],['orc','Orçamento'],['rec','Recibo de pagamento'],['ped','Pedido (comprovante)'],['arte','Aprovação de arte']].map(([k,t])=>`<label>${t}<select onchange="db.cfg.fmt.${k}=this.value;save()">${PGL.map(([v,l])=>`<option value="${v}" ${db.cfg.fmt[k]==v?'selected':''}>${l}</option>`).join('')}</select></label>`).join('')}<label>Largura da bobina personalizada (mm)<input type="number" min="40" max="120" value="${db.cfg.bw}" onchange="db.cfg.bw=Math.max(40,Math.min(120,+this.value||80));save()"></label><div class="mut">As bobinas mais comuns de impressora térmica são de 58 mm e de 80 mm, com altura automática. Teste na sua impressora e, se precisar, use a largura personalizada. Na tela de impressão do navegador, escolha a impressora e o papel correspondentes.</div></div>
+  imp:()=>`<div class="form"><b>Formato de cada documento</b>${[['venda','Venda (cupom)'],['orc','Orçamento'],['cot','Cotação'],['rec','Recibo de pagamento'],['ped','Pedido (comprovante)'],['arte','Aprovação de arte']].map(([k,t])=>`<label>${t}<select onchange="db.cfg.fmt.${k}=this.value;save()">${PGL.map(([v,l])=>`<option value="${v}" ${db.cfg.fmt[k]==v?'selected':''}>${l}</option>`).join('')}</select></label>`).join('')}<label>Largura da bobina personalizada (mm)<input type="number" min="40" max="120" value="${db.cfg.bw}" onchange="db.cfg.bw=Math.max(40,Math.min(120,+this.value||80));save()"></label><div class="mut">As bobinas mais comuns de impressora térmica são de 58 mm e de 80 mm, com altura automática. Teste na sua impressora e, se precisar, use a largura personalizada. Na tela de impressão do navegador, escolha a impressora e o papel correspondentes.</div></div>
   <div class="form"><b>Avisos da aprovação de arte</b><div class="mut">Um aviso por linha. Eles aparecem no PDF de aprovação de arte.</div><textarea rows="10" onchange="db.cfg.avs=this.value.split('\n').map(x=>x.trim()).filter(Boolean);save()">${esc((db.cfg.avs||[]).join('\n'))}</textarea><button onclick="db.cfg.avs=avs0();save();render()">Restaurar sugestão</button></div>
   <div class="form"><b>Cupom da venda</b><label>Texto no rodapé<input value="${esc(db.cfg.rod||'')}" onchange="db.cfg.rod=this.value;save()"></label></div>`,
   hist:()=>`<div class="form"><b>Histórico geral por número</b><div class="mut">Guarda todo número de venda, orçamento e pedido, mesmo apagado. Números não são reutilizados. Próximo número: <b>${db.seq}</b></div><input type="search" id="hq-i" placeholder="Buscar por número, cliente ou tipo" value="${esc(hqs)}" oninput="hqs=this.value;$('#hl').innerHTML=histL()"><div id="hl">${histL()}</div></div>`,

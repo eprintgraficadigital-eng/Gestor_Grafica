@@ -61,3 +61,8 @@ NOVIDADES DA VERSÃO 2.4
 
 VERSÃO 2.5
 - Configurações > Mensagens dos documentos: texto editável da mensagem enviada com recibo, cupom, comprovante do pedido, aprovação de arte e orçamento (variáveis {nome}, {n}, {valor}, {pago}, {saldo}, {total}, {prev}). Opção de revisar a mensagem antes de abrir o WhatsApp.
+
+VERSÃO 2.6
+- Novo menu Cotação: lista de opções com o valor de cada uma, sem somar. PDF e texto de WhatsApp próprios, e botão para converter em orçamento só os itens que o cliente escolher.
+- Cadastro de produto: campos novos Tamanho, Material e Acabamento (a Observação também aparece na cotação).
+- Configurações: mensagem da Cotação editável e formato do PDF da Cotação.
